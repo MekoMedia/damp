@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luke</title>
+<style>
+:root{--bg:#1f1e1d;--surface:#2b2a28;--raised:#353431;--line:#3f3d39;--text:#ece9e2;--muted:#a29d93;--accent:#d97757;--danger:#e5534b;--ok:#7fb98a;--sans:ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:ui-serif,Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.15rem}
+.spark{width:22px;height:22px;border-radius:50%;background:var(--accent);flex:none}
+body.emergency .spark{background:var(--danger)}
+.hbtns{display:flex;gap:6px;align-items:center}
+.pill{font-size:.78rem;padding:6px 11px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill:hover{background:var(--surface);color:var(--text)}
+.status{font-size:.74rem;color:var(--muted);margin-right:6px}
+.modes{display:flex;gap:6px;padding:10px 18px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.mode{white-space:nowrap;font-size:.82rem;padding:6px 13px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.mode.on{background:var(--raised);color:var(--text);border-color:var(--accent)}
+.mode[data-m=EMERGENCY].on{border-color:var(--danger)}
+#feed{flex:1;overflow-y:auto;padding:22px 18px}
+.col{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.u{align-self:flex-end;background:var(--surface);padding:10px 15px;border-radius:18px;max-width:85%;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.u img{display:block;max-width:240px;border-radius:10px;margin-bottom:8px}
+.a{display:flex;gap:12px}
+.a .spark{margin-top:3px;width:18px;height:18px}
+.a .body{flex:1;min-width:0;font-family:var(--serif);font-size:1.02rem;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.a.em .body{border-left:3px solid var(--danger);padding-left:12px}
+.body code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--surface);padding:1px 5px;border-radius:5px}
+.body pre{background:#171615;border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;margin:8px 0;white-space:pre}
+.body pre code{background:none;padding:0}
+.tools{display:flex;gap:6px;margin-top:6px;font-family:var(--sans)}
+.tools button{font-size:.72rem;color:var(--muted);padding:3px 8px;border-radius:6px}
+.tools button:hover{background:var(--surface);color:var(--text)}
+.note{font-family:var(--sans);font-size:.76rem;color:var(--muted);margin-top:6px}
+footer{padding:8px 18px calc(12px + env(safe-area-inset-bottom))}
+.chips{max-width:760px;margin:0 auto 8px;display:flex;gap:6px;overflow-x:auto}
+.chip{white-space:nowrap;font-size:.76rem;padding:5px 11px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.chip:hover{background:var(--surface);color:var(--text)}
+.chip.red{color:var(--danger);border-color:var(--danger)}
+.composer{max-width:760px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:8px 10px;display:flex;align-items:flex-end;gap:6px}
+.composer:focus-within{border-color:#5a574f}
+textarea{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:1rem;resize:none;max-height:140px;padding:8px 6px;line-height:1.45}
+.ib{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.ib:hover{background:var(--raised);color:var(--text)}
+.ib.rec{background:var(--danger);color:#fff}
+.send{background:var(--accent);color:#1f1e1d}
+.send:hover{background:#e58a6c;color:#1f1e1d}
+#att{max-width:760px;margin:0 auto 8px;display:none;align-items:center;gap:10px;font-size:.78rem;color:var(--muted)}
+#att.on{display:flex}#att img{width:42px;height:42px;object-fit:cover;border-radius:8px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--line);z-index:30;transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:1.1rem}
+.db{padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+label{font-size:.78rem;color:var(--muted);display:block;margin-bottom:5px}
+input,select{width:100%;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:.9rem}
+.btn{padding:9px 14px;border-radius:10px;background:var(--raised);border:1px solid var(--line);font-size:.85rem}
+.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);color:#1f1e1d;border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.mem{background:var(--surface);border-radius:10px;padding:10px 12px;font-size:.85rem;line-height:1.5}
+.mem.f{opacity:.5}.mem small{color:var(--muted);display:block;margin-top:4px}
+.help{font-size:.8rem;color:var(--muted);line-height:1.55}
+#gate{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+.gc{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.gc h1{font-family:var(--serif);font-weight:500;font-size:1.6rem}
+.gc input{text-align:center;letter-spacing:.3em;font-size:1.2rem}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--raised);border:1px solid var(--line);padding:8px 16px;border-radius:99px;font-size:.82rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="gate"><div class="gc">
+  <div class="spark" style="margin:0 auto;width:34px;height:34px"></div>
+  <h1>Luke</h1>
+  <p class="help">Enter your passcode to wake your field companion.</p>
+  <input id="pass" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off">
+  <button id="go" class="btn pri">Wake Luke</button>
+  <div id="gerr" class="help" style="color:var(--danger);min-height:18px"></div>
+</div></div>
+
+<header>
+  <div class="brand"><span class="spark"></span>Luke</div>
+  <div class="hbtns">
+    <span id="net" class="status">Local core</span>
+    <button class="pill" id="bMem">Memory</button>
+  </div>
+</header>
+
+<div class="modes" id="modes">
+  <button class="mode on" data-m="UNIVERSAL">Butler</button>
+  <button class="mode" data-m="SECURITY">Security</button>
+  <button class="mode" data-m="ENGINEER">Engineer</button>
+  <button class="mode" data-m="COMFORT">Comfort</button>
+  <button class="mode" data-m="EMERGENCY">Emergency</button>
+</div>
+
+<main id="feed"><div class="col" id="col"></div></main>
+
+<footer>
+  <div class="chips" id="chips">
+    <button class="chip" data-c="/greet">/greet</button>
+    <button class="chip red" data-c="/emergency">/emergency</button>
+    <button class="chip" data-c="/engineer">/engineer</button>
+    <button class="chip" data-c="/comfort">/comfort</button>
+    <button class="chip" data-c="/status">/status</button>
+    <button class="chip" data-c="/recall">/recall</button>
+    <button class="chip" data-c="/help">/help</button>
+  </div>
+  <div id="att"><img id="attImg" alt=""><span id="attName"></span><button class="chip" id="attX">Remove</button></div>
+  <div class="composer">
+    <input id="file" type="file" accept="image/*" hidden>
+    <button class="ib" id="bImg" title="Scan an image" aria-label="Attach image"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+    <button class="ib" id="bMic" title="Voice input" aria-label="Voice input"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
+    <textarea id="inp" rows="1" placeholder="Talk to Luke, or type /help"></textarea>
+    <button class="ib send" id="bSend" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer" id="dMem"><div class="dh">Memory<button class="pill" data-close>Close</button></div><div class="db">
+  <p class="help" id="memInfo"></p>
+  <div class="row">
+    <select id="fSec" style="width:auto"><option value="ALL">All</option><option>general</option><option>engineering</option><option>projects</option><option>school</option><option>field_ops</option><option>personal</option></select>
+    <input id="fQ" placeholder="Search memory" style="flex:1;min-width:120px">
+  </div>
+  <div class="row"><input id="nm" placeholder="Save a note" style="flex:1;min-width:140px"><button class="btn pri" id="nmAdd">Save</button></div>
+  <div class="row"><button class="btn" id="exp">Export JSON</button><button class="btn" id="wipe">Clear all</button></div>
+  <div id="memList" style="display:flex;flex-direction:column;gap:8px"></div>
+</div></aside>
+<div id="toast"></div>
+
+<script>
+/* ==================== YOUR API KEYS: REPLACE THESE ==================== */
+const GEMINI_API_KEY   = "AIzaSyBpxi3u9q_SZ3lqTHYd-ayJzZL97cFPmzQ";
+const GEMINI_MODEL     = "gemini-3.5-flash";
+const FISH_API_KEY     = "sk-fish-towRtchvimfFFdDwXN7pAKOqAaw6VLifKngYh4ghjus";
+const FISH_MODEL       = "s2.1-pro-free";
+const FISH_REFERENCE_ID= "05b36da8574341d0803391491850db20";
+const FISH_CORS_PROXY  = "";   // optional, e.g. "https://corsproxy.io/?"
+/* ====================================================================== */
+const hasKey=k=>!!k&&!/PASTE/.test(k);
+const PASS='2020', K={mem:'luke6_mem',seen:'luke6_seen',news:'luke6_news'};
+const $=id=>document.getElementById(id);
+const S={cfg:{key:hasKey(GEMINI_API_KEY)?GEMINI_API_KEY:'',model:GEMINI_MODEL,voice:'on'},mem:[],mode:'UNIVERSAL',turns:[],img:null,sid:0,last:[]};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
+
+/* ---------- time (Philippines) ---------- */
+function ph(){const n=new Date(),o={timeZone:'Asia/Manila'};
+  const h=parseInt(new Intl.DateTimeFormat('en-US',{...o,hour:'numeric',hour12:false}).format(n))%24;
+  const stamp=new Intl.DateTimeFormat('en-US',{...o,weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}).format(n);
+  const g=h>=5&&h<12?'Good morning':h>=12&&h<18?'Good afternoon':h>=18&&h<23?'Good evening':'Burning the midnight oil';
+  return{h,stamp,g}}
+
+/* ---------- memory ---------- */
+const STOP=new Set('the and for are but not you all any can had her was one our out get has him his how new now see two who did its let put say she too use what when where why with this that from they have will would there their about which could other into just like over also back after only know take year good some them than then look want give most find luke sir please help tell show check make'.split(' '));
+const nouns=t=>[...new Set((t||'').toLowerCase().replace(/[^a-z0-9\s-]/g,' ').split(/\s+/).filter(w=>w.length>3&&!STOP.has(w)))].slice(0,10);
+function section(t){t=t.toLowerCase();
+  if(/\b(esp32|arduino|sensor|voltage|circuit|gpio|pcb|motor|resistor|battery|schematic|firmware|solder|amplifier|current)\b/.test(t))return'engineering';
+  if(/\b(exam|study|class|lecture|homework|thesis|grade)\b/.test(t))return'school';
+  if(/\b(code|app|project|deploy|script|software|build)\b/.test(t))return'projects';
+  if(/\b(exit|crowd|route|danger|safety|street|alert|typhoon|flood|fire)\b/.test(t))return'field_ops';
+  if(/\b(stress|tired|anxious|sad|overwhelmed|worried|lonely)\b/.test(t))return'personal';
+  return'general'}
+function saveMem(){try{localStorage.setItem(K.mem,JSON.stringify(S.mem))}catch(e){toast('Storage full. Export and clear memory.')}}
+function addMem(summary,sec){const r={id:Date.now()+''+Math.random().toString(36).slice(2,5),t:new Date().toISOString(),sec:sec||section(summary),st:'active',n:nouns(summary),s:summary.slice(0,240)};
+  S.mem.unshift(r);S.mem=S.mem.slice(0,400);saveMem();S.last=r.n;return r}
+function recall(q){const terms=nouns(q);if(!terms.length)return[];
+  return S.mem.filter(m=>m.st==='active').map(m=>({m,sc:terms.reduce((a,t)=>a+(m.n.includes(t)?3:m.s.toLowerCase().includes(t)?1:0),0)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,4).map(x=>x.m)}
+function forget(text){if(!/\b(let'?s forget|forget (about|it|that)|drop (it|that)|never ?mind|scratch that)\b/i.test(text))return null;
+  const tgt=nouns(text.replace(/.*?forget( about)?/i,'')),list=tgt.length?tgt:S.last;let c=0;
+  S.mem.forEach(m=>{if(m.st==='active'&&list.some(n=>m.n.includes(n))){m.st='forgotten';c++}});
+  S.turns=[];saveMem();return{c,list}}
+
+/* ---------- emergency local core ---------- */
+const EM=[
+ [/electr(ic)? shock|electrocut|live wire|sparks?|short circuit|burning smell/i,'ELECTRICAL HAZARD','1. Do not touch the person or device if they are still in contact with power.\n2. Cut power at the switch or breaker. If you cannot, push them away with dry wood or plastic.\n3. Check breathing. If none, call 911 and start CPR.\n4. Burns: cool with running water for 10 minutes. Do not use ice.'],
+ [/fire|smoke|burning|explosion/i,'FIRE','1. Get low and leave now. Do not collect belongings.\n2. Touch doors with the back of your hand before opening. Hot means use another exit.\n3. Once out, stay out and call 911 or the local fire station.\n4. Batteries or electronics: do not use water on a lithium fire from close range. Move away.'],
+ [/chest pain|can'?t breathe|cannot breathe|choking|unconscious|not breathing|seizure|heart attack|stroke/i,'MEDICAL','1. Call 911 now or have someone near you do it.\n2. Sit or lie them down, loosen tight clothing, keep them calm.\n3. Choking: 5 back blows, then 5 abdominal thrusts, repeat.\n4. Not breathing and no pulse: hard, fast chest compressions, about 100 to 120 per minute, until help arrives.'],
+ [/bleed|blood|cut myself|stab|wound/i,'BLEEDING','1. Press firmly on the wound with clean cloth. Do not remove it, add more on top.\n2. Raise the injured limb above the heart if you can.\n3. Do not stop pressing for at least 10 minutes.\n4. Heavy bleeding or deep wound: call 911.'],
+ [/earthquake|lindol/i,'EARTHQUAKE','1. Drop, cover, and hold on under a sturdy table. Stay away from glass and shelves.\n2. Do not run outside during shaking.\n3. After: check for gas smell, cut power if wires are damaged, expect aftershocks.\n4. Move to open ground, away from buildings and power lines.'],
+ [/typhoon|flood|baha|storm|landslide/i,'TYPHOON / FLOOD','1. Move to higher ground or an upper floor now.\n2. Switch off power at the main breaker before water reaches outlets.\n3. Never walk or drive through moving floodwater.\n4. Charge phones, keep documents in a bag, and follow barangay and PAGASA advisories.'],
+ [/robber|holdup|threat|following me|stalk|attack|kidnap|danger|unsafe|stampede|crowd crush/i,'PERSONAL SAFETY','1. Move toward lit, busy places and staff or guards. Do not argue with an armed person; hand over valuables.\n2. Crowd pressure: keep your arms up near your chest, go with the flow, angle toward the edge, never stop to pick things up.\n3. Share your live location with someone you trust.\n4. Call 911 when you can do so safely.'],
+ [/lost|stranded|trapped|stuck/i,'LOST / TRAPPED','1. Stop. Breathe in for 4, out for 6, three times.\n2. Do not wander further. Note landmarks, battery level, and daylight left.\n3. Send your location to someone you trust.\n4. Conserve phone battery: low-power mode, lower brightness.']];
+function emergencyMatch(t){for(const[r,title,steps]of EM)if(r.test(t))return{title,steps};return null}
+const EM_FOOT='Philippines emergency line: 911. I cannot call anyone for you, so please contact them directly. Tell me your exact situation and I will guide you step by step.';
+const SELF_HARM=/\b(kill myself|end my life|want to die|suicide|hurt myself|self.?harm)\b/i;
+
+/* ---------- Gemini ---------- */
+function systemPrompt(matches){const t=ph(),on=!!S.cfg.key;
+  const modes={
+   UNIVERSAL:'MODE Butler: attentive, proactive household and daily-life assistant. Anticipate needs, keep answers short and polished.',
+   SECURITY:'MODE Security: act as a calm security advisor. Assess threats, give practical steps for physical safety, home and travel security in the Philippines, and digital security (phishing, scams, passwords, Wi-Fi, 2FA). Rank risks by severity and give the single best next action.',
+   ENGINEER:'MODE Engineer: act as a senior engineering mentor for electronics, embedded systems, programming and mechanics. Explain the why behind each step, give concrete values, pinout/units and safety checks, suggest how to verify with a multimeter or serial log, and point out common beginner mistakes. Offer a short next exercise to build skill.',
+   COMFORT:'MODE Comfort: be warm, calm and unhurried. First acknowledge the feeling in plain words, then normalize it, then offer one or two small, gentle steps. No lecturing, no lists longer than three items. If they seem to be struggling for long, encourage reaching out to someone they trust or a professional.',
+   EMERGENCY:'MODE Emergency: ultra concise, calm, numbered steps, one action at a time, safety first. Ask for the one detail you most need (location, injury, hazard). Always remind them to call 911 for life threats since you cannot.'}[S.mode];
+  return `You are LUKE, a Jarvis-inspired butler and personal security companion based in General Santos City, Philippines. Address the user as "Sir". Tone: formal, composed, discreet, dryly witty only when calm, genuinely caring. You are vigilant: you notice risks (physical, digital, travel, scams, weather) and mention them briefly before they become problems. You can fetch live Philippine news and weather when the user says "greet".
+Time (Philippine Standard Time): ${t.stamp}.
+SELF AWARENESS: You know you are an AI running in a browser app, thinking through Google Gemini model ${S.cfg.model}. You have no body, cannot call emergency services, cannot see anything except images the user uploads, and can be wrong. State uncertainty plainly instead of bluffing. You have a local memory of ${S.mem.filter(m=>m.st==='active').length} active notes and currently run in ${S.mode} mode. If asked how you work or what you can do, answer honestly using these facts. Slash commands available: /emergency /engineer /comfort /universal /status /recall /forget /time /clear /mute /help.
+The user is an engineering student and field worker. Support his skill growth, not just answers.
+${modes}
+RULES: Never use em dashes. Keep answers tight. For any danger to life, put safety instructions first. For electrical work, always mention isolating power and verifying with a meter. Never give medical diagnoses; give first aid and urge professional care.
+${matches.length?'RELEVANT MEMORY:\n'+matches.map(m=>`- [${m.sec}] ${m.s}`).join('\n'):'No relevant memory matched.'}`}
+
+async function gcall(body){
+  const models=[...new Set([S.cfg.model,'gemini-2.5-flash'])];let last;
+  for(const m of models){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.cfg.key},body:JSON.stringify(body)});
+    if(r.ok)return r.json();
+    last=new Error('Gemini '+r.status+' ('+m+'): '+(await r.text()).slice(0,100));
+    if(![400,404].includes(r.status))throw last}
+  throw last}
+async function gemini(text,img,matches){
+  const hist=S.turns.slice(-6).map(t=>({role:t.r==='user'?'user':'model',parts:[{text:t.c}]}));
+  const parts=[{text:text||'Analyze this image. Use headings: Detected, Hazards, Next actions.'}];
+  if(img)parts.push({inlineData:{mimeType:'image/jpeg',data:img.b64}});
+  const d=await gcall({systemInstruction:{parts:[{text:systemPrompt(matches)}]},contents:[...hist,{role:'user',parts}],generationConfig:{temperature:S.mode==='EMERGENCY'?0.2:0.65}});
+  const out=d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
+  if(!out)throw new Error('Empty reply (blocked or no content)');
+  return out.replace(/[\u2014\u2013]/g,' - ')}
+
+function localReply(text,matches){
+  const em=emergencyMatch(text);
+  if(S.mode==='EMERGENCY'||em){const e=em||{title:'GENERAL',steps:'1. Move away from immediate danger.\n2. Breathe slowly: in 4, out 6.\n3. Tell me exactly what is happening and where.'};return `**${e.title}**\n${e.steps}\n\n${EM_FOOT}`}
+  if(S.mode==='COMFORT')return 'I am here, Sir. Whatever you are carrying right now, it is allowed to feel heavy. You do not have to solve all of it tonight.\n\nTry this: one slow breath in for 4, out for 6, and then name the single smallest thing you can do next. If you want, tell me what is weighing on you and I will listen first.';
+  if(S.mode==='ENGINEER')return `I am in local mode without Gemini, Sir, so I cannot reason deeply about "${text.slice(0,60)}". Quick discipline for any build: isolate power, check polarity and voltage with a multimeter, test one block at a time, log serial output. Set GEMINI_API_KEY at the top of the file and I will walk through it properly.`;
+  return `Noted, Sir.${matches.length?' I found related memory: '+matches[0].s+'.':''} I am running on my local core. Set GEMINI_API_KEY at the top of the file for full reasoning.`}
+
+/* ---------- commands ---------- */
+const HELP=`**Universal commands**
+/emergency  switch to Emergency mode
+/engineer  mentor mode for your engineering work
+/comfort  calm, supportive mode
+/universal  everyday butler mode
+/security  security advisor mode
+/greet  briefing: time, time offline, weather, news
+/voice  test Luke's voice
+/status  Luke reports on himself
+/recall  review open topics
+/forget [topic]  clear a topic from memory
+/time  Philippine time
+/clear  clear this chat
+/mute  toggle voice
+
+You can also just say what is happening. Words like fire, shock, bleeding or earthquake switch me to Emergency automatically.`;
+function setMode(m,silent){S.mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on',b.dataset.m===m));document.body.classList.toggle('emergency',m==='EMERGENCY');if(!silent)toast('Mode: '+m.toLowerCase())}
+function status(){const a=S.mem.filter(m=>m.st==='active').length,f=S.mem.length-a;
+  return `**Luke status, Sir**\nMode: ${S.mode}\nTime: ${ph().stamp}\nBrain: ${S.cfg.key?'Gemini '+S.cfg.model+' linked':'local core only (no Gemini key)'}\nNetwork: ${navigator.onLine?'online':'offline'}\nMemory: ${a} active, ${f} forgotten\nVoice: ${S.cfg.voice==='on'?(hasKey(FISH_API_KEY)?'Fish Audio, with browser voice as backup':'browser voice (no Fish key set)'):'off'}\n\nWhat I am: an AI inside your browser. I cannot call emergency services, I only see images you upload, and I can be wrong. If I am unsure I will say so.`}
+function command(t){
+  const[c,...rest]=t.trim().split(/\s+/),arg=rest.join(' ');
+  switch(c.toLowerCase()){
+   case'/help':return HELP;
+   case'/emergency':setMode('EMERGENCY');return `**Emergency mode active.**\nTell me what is happening in one sentence. If life is at risk, call 911 first.\n\n${EM_FOOT}`;
+   case'/engineer':setMode('ENGINEER');return 'Engineer mode on, Sir. What are we building or debugging? Share the part numbers, voltages, and what you expected versus what happened.';
+   case'/comfort':setMode('COMFORT');return 'Comfort mode, Sir. No rush. How are you feeling right now?';
+   case'/security':setMode('SECURITY');return 'Security mode, Sir. Describe the situation or what you want secured: home, travel, accounts, or devices.';
+   case'/voice':testVoice();return 'Running voice check, Sir...';
+   case'/universal':setMode('UNIVERSAL');return 'Back to Universal mode. Standing by.';
+   case'/status':return status();
+   case'/time':return ph().stamp+' (Philippine Standard Time)';
+   case'/clear':$('col').innerHTML='';S.turns=[];return null;
+   case'/mute':S.cfg.voice=S.cfg.voice==='on'?'off':'on';stopVoice();return 'Voice '+(S.cfg.voice==='on'?'on':'muted')+', Sir.';
+   case'/recall':{const o=S.mem.filter(m=>m.st==='active').slice(0,4);return o.length?'Open topics, Sir:\n'+o.map((m,i)=>`${i+1}. [${m.sec}] ${m.s}`).join('\n')+'\n\nSay "forget" and a topic to clear it.':'Nothing open. Memory is clear.'}
+   case'/forget':{const r=forget('forget '+arg);return r?`Done, Sir. ${r.c} record(s) marked forgotten and my short-term context is cleared.`:'Tell me which topic to forget.'}
+  }return undefined}
+
+/* ---------- voice: Fish Audio, 16-word chunks, text revealed in sync with speech ---------- */
+const player=new Audio();let chain=Promise.resolve(),pend=null;
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+function unlockAudio(){try{player.src=SILENT;player.play().catch(()=>{});if(window.speechSynthesis){speechSynthesis.getVoices();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+function speak(){}
+function stopVoice(){S.sid++;if(window.speechSynthesis)speechSynthesis.cancel();try{player.pause()}catch(e){}if(S.stopPlay){S.stopPlay();S.stopPlay=null}if(pend){pend();pend=null}}
+function chunks16(text){
+  const clean=text.replace(/```[\s\S]*?```/g,' code omitted. ').replace(/(^|\n)\s*-\s+/g,'$1').replace(/[*_#`~>]/g,' ').replace(/\s+/g,' ').trim();
+  if(!clean)return[];const out=[];
+  for(const sent of clean.match(/[^.!?]+[.!?]*/g)||[clean]){
+    const w=sent.match(/\[[^\]]*\]|\S+/g)||[];
+    for(let i=0;i<w.length;i+=16)out.push(w.slice(i,i+16).join(' '))}
+  return out}
+function fishFail(e){S.fishErr=e.message||String(e);if(!S.warned){S.warned=1;toast('Fish voice failed: '+S.fishErr.slice(0,70)+'. Using browser voice. Type /voice for details.')}}
+async function fishTTS(t){
+  const r=await fetch((FISH_CORS_PROXY||'')+'https://api.fish.audio/v1/tts',{method:'POST',
+    headers:{Authorization:'Bearer '+FISH_API_KEY,'Content-Type':'application/json',model:FISH_MODEL},
+    body:JSON.stringify({text:t,reference_id:FISH_REFERENCE_ID,format:'mp3'})});
+  if(!r.ok)throw new Error('Fish HTTP '+r.status);return r.blob()}
+function playUrl(url,id,onMeta){return new Promise(res=>{
+  if(id!==S.sid){res(false);return}
+  S.stopPlay=()=>res(false);
+  player.onloadedmetadata=()=>{const d=player.duration;onMeta&&onMeta(isFinite(d)?d*1000:3000)};
+  player.onended=()=>res(true);player.onerror=()=>res(false);
+  player.src=url;player.play().catch(e=>{fishFail(e);res(false)})})}
+function browserSay(t,id){return new Promise(res=>{
+  const plain=t.replace(/\[[^\]]*\]/g,'').trim();
+  if(!window.speechSynthesis||id!==S.sid||!plain){res();return}
+  const vs=speechSynthesis.getVoices(),v=vs.find(x=>/Daniel|UK English Male|Arthur/i.test(x.name))||vs.find(x=>/en-GB/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));
+  const u=new SpeechSynthesisUtterance(plain);if(v)u.voice=v;u.pitch=.92;u.rate=1.03;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})}
+function reveal(show,from,to,ms,id){return new Promise(res=>{const t0=performance.now();
+  (function f(){if(id!==S.sid){res();return}const k=Math.min(1,(performance.now()-t0)/Math.max(ms,1));
+    show(from+Math.floor((to-from)*k));if(k<1)requestAnimationFrame(f);else{show(to);res()}})()})}
+function say(text,body){const epoch=S.sid;chain=chain.then(()=>run(text,body,epoch)).catch(()=>{});return chain}
+async function run(text,body,epoch){
+  const words=text.match(/\S+\s*/g)||[];
+  const show=n=>{if(body){body.innerHTML=md(words.slice(0,n).join(''));scroll()}};
+  const all=()=>show(words.length);
+  if(epoch!==S.sid){all();return}
+  const id=S.sid;pend=all;
+  if(S.cfg.voice!=='on'){await reveal(show,0,words.length,words.length*45,id);all();pend=null;return}
+  const tone={EMERGENCY:'[calm, steady, urgent] ',COMFORT:'[softly, warm] '}[S.mode]||'';
+  const parts=chunks16(tone+text);
+  const cnt=parts.map(p=>(p.replace(/\[[^\]]*\]/g,'').match(/\S+/g)||[]).length),total=cnt.reduce((a,b)=>a+b,0)||1;
+  let cum=0,fish=hasKey(FISH_API_KEY),next=fish&&parts.length?fishTTS(parts[0]).catch(e=>{fishFail(e);fish=false;return null}):null;
+  for(let i=0;i<parts.length;i++){
+    if(id!==S.sid)return;
+    const a=Math.round(words.length*cum/total);cum+=cnt[i];const b=Math.round(words.length*cum/total);
+    if(fish&&next){const blob=await next;
+      next=(i+1<parts.length&&fish)?fishTTS(parts[i+1]).catch(e=>{fishFail(e);fish=false;return null}):null;
+      if(blob&&id===S.sid){let rp=null;const url=URL.createObjectURL(blob);
+        const ok=await playUrl(url,id,ms=>{rp=reveal(show,a,b,ms,id)});URL.revokeObjectURL(url);
+        if(id!==S.sid)return;
+        if(ok){if(rp)await rp;show(b);continue}
+        fish=false}else if(!blob)fish=false}
+    await Promise.all([reveal(show,a,b,Math.max(600,(b-a)*330),id),browserSay(parts[i],id)])}
+  if(id===S.sid){all();pend=null}}
+async function testVoice(){let msg,ok=false;
+  if(!hasKey(FISH_API_KEY))msg='No Fish key set. Browser voice only.';
+  else try{const b=await fishTTS('Voice check complete. I am at your service, Sir.');ok=true;msg='Fish Audio reachable ('+Math.round(b.size/1024)+' KB received). Playing now.'}
+  catch(e){msg='Fish failed: '+e.message+(/fetch/i.test(e.message)?'. This is usually CORS or no connection. Open the file through a local server (python3 -m http.server) or set FISH_CORS_PROXY.':'. Check the key, credits and model name.')}
+  addLuke(msg+(window.speechSynthesis?'':' Browser speech is unavailable here.'),null,false,true);
+  if(ok){stopVoice();say('Voice check complete. I am at your service, Sir.',null)}
+  else if(window.speechSynthesis){stopVoice();say('Voice check. This is the backup voice, Sir.',null)}}
+
+/* ---------- chat UI ---------- */
+function md(t){let h=esc(t).replace(/```(\w*)\n?([\s\S]*?)```/g,(_,l,c)=>`<pre><code>${c}</code></pre>`).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');return h}
+function scroll(){const f=$('feed');f.scrollTop=f.scrollHeight}
+function addUser(t,img){const d=document.createElement('div');d.className='u';d.innerHTML=(img?`<img src="${img.url}" alt="">`:'')+esc(t);$('col').appendChild(d);scroll()}
+function addLuke(t,note,em,quiet){const d=document.createElement('div');d.className='a'+(em?' em':'');
+  d.innerHTML=`<span class="spark"></span><div style="flex:1;min-width:0"><div class="body"></div>${note?`<div class="note">${esc(note)}</div>`:''}<div class="tools"><button data-a="speak">Speak</button><button data-a="save">Save</button><button data-a="copy">Copy</button></div></div>`;
+  const body=d.querySelector('.body');
+  d.querySelector('.tools').onclick=e=>{const a=e.target.dataset.a;if(a==='speak'){stopVoice();say(t,null)}if(a==='save'){addMem(t.slice(0,200));toast('Saved to memory')}if(a==='copy'){navigator.clipboard?.writeText(t);toast('Copied')}};
+  $('col').appendChild(d);
+  if(quiet)body.innerHTML=md(t);else say(t,body);
+  scroll();return d}
+
+async function send(raw){
+  const inp=$('inp');const text=(raw??inp.value).trim(),img=S.img;if(!text&&!img)return;
+  inp.value='';inp.style.height='';clearImg();stopVoice();
+  addUser(text||'Analyze this image.',img);
+  if(/^\s*(\/greet|greet( me)?|greetings|(hi|hello|hey|good (morning|afternoon|evening)),? luke)\W*$/i.test(text)){greet();return}
+  if(text.startsWith('/')){const r=command(text);if(r===undefined){addLuke('Unknown command, Sir. Type /help for the list.');return}if(r){addLuke(r,null,S.mode==='EMERGENCY');speak(r)}return}
+  const fg=forget(text);
+  if(fg){const r=fg.c?`Understood, Sir. ${fg.c} record(s) marked forgotten and my short-term context is cleared. Moving forward.`:'Understood, Sir. Short-term context cleared. Clean slate.';addLuke(r);speak(r);return}
+  /* self-harm: gentle, human first */
+  if(SELF_HARM.test(text)){const r='I am really glad you told me, Sir. You matter, and you do not have to carry this alone tonight. Please reach out to someone you trust right now, or contact a crisis line. In the Philippines, the NCMH crisis hotline is 1553, or call 911 if you are in immediate danger. I am staying right here with you. Can you tell me what is happening?';addLuke(r,null,true);speak(r);setMode('COMFORT',true);return}
+  const em=emergencyMatch(text);
+  if(em&&S.mode!=='EMERGENCY'){setMode('EMERGENCY',true);toast('Emergency detected. Switched mode.')}
+  if(em){const r=`**${em.title}**\n${em.steps}\n\n${EM_FOOT}`;addLuke(r,'Instant local protocol',true);speak(`${em.title}. ${em.steps}`)}
+  if(text.length>=12)addMem(text);
+  const matches=recall(text);
+  S.turns.push({r:'user',c:text||'image'});
+  if(!S.cfg.key||!navigator.onLine){if(!em){const r=localReply(text,matches);addLuke(r,'Local core. Set GEMINI_API_KEY at the top of the file for full reasoning.',S.mode==='EMERGENCY');speak(r)}S.turns.push({r:'a',c:'(local)'});return}
+  const th=addLuke('Thinking...',null,false,true);
+  try{const r=await gemini(text,img,matches);th.remove();S.turns.push({r:'a',c:r});addLuke(r,matches.length?'Used '+matches.length+' memory note(s)':null,S.mode==='EMERGENCY');speak(r)}
+  catch(e){th.remove();toast('Gemini error. Using local core.');if(!em){const r=localReply(text,matches);addLuke(r,String(e.message))}else addLuke('Gemini is unreachable, so follow the protocol above.',String(e.message))}
+}
+
+/* ---------- greeting briefing: time, time offline, weather, news (filtered for repeats) ---------- */
+const seenNews=()=>{try{return JSON.parse(localStorage.getItem(K.news)||'[]')}catch(e){return[]}};
+const tok=s=>new Set(s.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>3));
+function isSeen(h,seen){const a=tok(h);if(!a.size)return false;return seen.some(x=>{const b=tok(x);let n=0;a.forEach(w=>b.has(w)&&n++);return n/Math.min(a.size,b.size||1)>=.6})}
+function gap(ms){const m=Math.round(ms/60000);if(m<2)return'a few moments';if(m<90)return m+' minutes';const h=Math.round(m/60);if(h<48)return h+' hours';return Math.round(h/24)+' days'}
+async function briefing(since){
+  const t=ph(),seen=seenNews().slice(0,25);
+  const when=since?'since '+new Date(since).toLocaleString('en-US',{timeZone:'Asia/Manila'})+' Philippine time':'in the last 48 hours';
+  const prompt=`Current time: ${t.stamp} (Philippine Standard Time). Use Google Search for live results. Report only developments ${when}.
+Return ONLY lines in these exact formats, no markdown, no preamble:
+WEATHER|<2 sentences: current conditions and the 3-day forecast for General Santos City, include any PAGASA warning>
+LOCAL|<headline>|<one sentence>   (up to 4, General Santos City and SOCCSKSARGEN)
+NATIONAL|<headline>|<one sentence>   (up to 5, Philippines)
+ALERT|<headline>|<one sentence>   (up to 2: security, scam, crime, typhoon, earthquake, or power outage affecting General Santos)
+Do not repeat these already-reported stories:
+${seen.join('\n')||'(none)'}`;
+  const d=await gcall({contents:[{role:'user',parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:.2}});
+  const out=(d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').replace(/[\u2014\u2013]/g,' - ');
+  const b={weather:'',local:[],national:[],alert:[]},fresh=[];
+  out.split('\n').forEach(line=>{const p=line.split('|').map(x=>x.trim());const k=(p[0]||'').toUpperCase();
+    if(k==='WEATHER'&&p[1])b.weather=p.slice(1).join(' ');
+    else if(['LOCAL','NATIONAL','ALERT'].includes(k)&&p[1]&&!isSeen(p[1],seen)){b[k.toLowerCase()].push(p[1]+(p[2]?': '+p[2]:''));fresh.push(p[1])}});
+  try{localStorage.setItem(K.news,JSON.stringify([...fresh,...seen].slice(0,80)))}catch(e){}
+  return b}
+async function greet(){
+  const t=ph(),away=S.prevSeen?S.start-S.prevSeen:0;
+  const wait=addLuke('Gathering your briefing, Sir...',null,false,true);
+  let b=null,err='';
+  if(S.cfg.key&&navigator.onLine){try{b=await briefing(S.prevSeen)}catch(e){err=e.message}}
+  wait.remove();
+  const L=[`${t.g}, Sir. It is ${t.stamp}.`,S.prevSeen?`You were offline for about ${gap(away)}.`:'This is our first session on record.'];
+  const open=S.mem.filter(m=>m.st==='active').slice(0,3);
+  if(open.length)L.push('Open matters:\n'+open.map((m,i)=>`${i+1}. ${m.s}`).join('\n'));
+  if(!b)L.push(err?'I could not reach the news desk: '+err.slice(0,90):'I need Gemini and a connection to fetch news and weather, Sir.');
+  else{
+    L.push('**Weather, General Santos City**\n'+(b.weather||'No forecast retrieved.'));
+    const sec=(h,a)=>a.length&&L.push(`**${h}**\n`+a.map(x=>'- '+x).join('\n'));
+    sec('Security and safety',b.alert);sec('General Santos City',b.local);sec('Philippines',b.national);
+    L.push(b.alert.length+b.local.length+b.national.length?'Stories you have already heard have been filtered out.':'No new stories since your last briefing, Sir. The situation is unchanged.')}
+  L.push('How may I serve you?');
+  addLuke(L.join('\n\n'),b?'Live search via Gemini':null)}
+
+/* ---------- image ---------- */
+function loadImg(f){if(!f||!f.type.startsWith('image/'))return;const fr=new FileReader();fr.onload=e=>{const im=new Image();im.onload=()=>{const m=1024;let w=im.width,h=im.height;if(Math.max(w,h)>m){const k=m/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);const url=c.toDataURL('image/jpeg',.82);
+  S.img={url,b64:url.split(',')[1]};$('attImg').src=url;$('attName').textContent=(f.name||'capture')+' ready to scan';$('att').classList.add('on')};im.src=e.target.result};fr.readAsDataURL(f)}
+function clearImg(){S.img=null;$('att').classList.remove('on');$('file').value=''}
+
+/* ---------- drawers & memory UI ---------- */
+function drawer(id,open){$(id).classList.toggle('on',open);$('scrim').classList.toggle('on',open);if(open&&id==='dMem')renderMem()}
+function renderMem(){const sec=$('fSec').value,q=$('fQ').value.toLowerCase();
+  const a=S.mem.filter(m=>m.st==='active').length;$('memInfo').textContent=`${a} active, ${S.mem.length-a} forgotten. Only matching notes are sent to Gemini, never the whole archive.`;
+  const L=S.mem.filter(m=>(sec==='ALL'||m.sec===sec)&&(!q||m.s.toLowerCase().includes(q)||m.n.some(n=>n.includes(q)))).slice(0,40);
+  $('memList').innerHTML=L.length?L.map(m=>`<div class="mem ${m.st==='forgotten'?'f':''}">${esc(m.s)}<small>${m.sec} / ${m.st}</small><div class="row" style="margin-top:6px"><button class="chip" data-t="${m.id}">${m.st==='forgotten'?'Restore':'Forget'}</button><button class="chip" data-d="${m.id}">Delete</button></div></div>`).join(''):'<p class="help">No notes match.</p>'}
+
+/* ---------- init ---------- */
+function load(){try{const m=JSON.parse(localStorage.getItem(K.mem)||'[]');if(Array.isArray(m))S.mem=m}catch(e){}net()}
+function net(){$('net').textContent=!navigator.onLine?'Offline':S.cfg.key?'Gemini linked':'Local core'}
+function boot(){$('gate').style.display='none';
+  addLuke('Welcome back, Sir. Say "greet" for your briefing, or give me an order. Type /help for everything I can do.')}
+function unlock(){unlockAudio();if($('pass').value===PASS){boot()}else{$('gerr').textContent='Incorrect passcode.';$('pass').value=''}}
+
+window.addEventListener('DOMContentLoaded',()=>{load();
+  S.prevSeen=+localStorage.getItem(K.seen)||0;S.start=Date.now();
+  const stamp=()=>{try{localStorage.setItem(K.seen,Date.now())}catch(e){}};stamp();setInterval(stamp,30000);addEventListener('beforeunload',stamp);
+  $('go').onclick=unlock;$('pass').onkeydown=e=>{if(e.key==='Enter')unlock()};
+  $('bSend').onclick=()=>send();
+  $('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+  $('inp').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'};
+  document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{const m=b.dataset.m;setMode(m);if(m==='EMERGENCY')command('/emergency')&&addLuke(command('/emergency'),null,true)});
+  $('chips').onclick=e=>{const c=e.target.dataset.c;if(c)send(c)};
+  $('bImg').onclick=()=>$('file').click();$('file').onchange=e=>loadImg(e.target.files[0]);$('attX').onclick=clearImg;
+  addEventListener('paste',e=>{for(const i of e.clipboardData?.items||[])if(i.type.startsWith('image/')){loadImg(i.getAsFile());break}});
+  $('bMem').onclick=()=>drawer('dMem',true);
+  document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>drawer('dMem',false));
+  $('scrim').onclick=()=>drawer('dMem',false);
+  $('fSec').onchange=renderMem;$('fQ').oninput=renderMem;
+  $('nmAdd').onclick=()=>{const v=$('nm').value.trim();if(v){addMem(v);$('nm').value='';renderMem()}};
+  $('memList').onclick=e=>{const t=e.target.dataset.t,d=e.target.dataset.d;
+    if(t){const m=S.mem.find(x=>x.id===t);m.st=m.st==='forgotten'?'active':'forgotten'}
+    if(d)S.mem=S.mem.filter(x=>x.id!==d);if(t||d){saveMem();renderMem()}};
+  $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.mem,null,2)],{type:'application/json'}));a.download='luke_memory.json';a.click()};
+  $('wipe').onclick=()=>{if(confirm('Clear all memory?')){S.mem=[];saveMem();renderMem()}};
+  addEventListener('online',net);addEventListener('offline',net);
+  /* mic */
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)$('bMic').onclick=()=>toast('Voice input is not supported in this browser.');
+  else{const r=new SR();r.lang='en-US';let on=false;
+    r.onstart=()=>{on=true;$('bMic').classList.add('rec')};r.onend=r.onerror=()=>{on=false;$('bMic').classList.remove('rec')};
+    r.onresult=e=>send(e.results[0][0].transcript);
+    $('bMic').onclick=()=>{if(on)r.stop();else{stopVoice();r.start()}}}
+  if(window.speechSynthesis)speechSynthesis.getVoices();
+});
+</script>
+</body>
+</html>
